@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirFreight AI — Smart Cargo Quotation System</title>
+  <meta name="description" content="Generate professional air cargo quotations instantly. Enter cargo details and receive an AI-powered freight quote in seconds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --navy:       #0a0f1e;
+      --navy-mid:   #111827;
+      --navy-card:  #151d2e;
+      --navy-light: #1c2640;
+      --gold:       #f5a623;
+      --gold-light: #ffd166;
+      --gold-dark:  #c47d0e;
+      --sky:        #38bdf8;
+      --sky-dark:   #0284c7;
+      --green:      #22c55e;
+      --red:        #ef4444;
+      --text-prime: #f0f4ff;
+      --text-muted: #8b9bb8;
+      --text-dim:   #4a5775;
+      --border:     rgba(255,255,255,0.07);
+      --border-gold:rgba(245,166,35,0.35);
+      --glass-bg:   rgba(255,255,255,0.04);
+      --shadow-card:0 8px 40px rgba(0,0,0,0.5);
+      --shadow-gold:0 0 40px rgba(245,166,35,0.15);
+      --radius-lg:  18px;
+      --radius-md:  12px;
+      --radius-sm:  8px;
+      --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--navy);
+      color: var(--text-prime);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       ANIMATED BACKGROUND
+    ============================================================ */
+    .bg-layer {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%,   rgba(56,189,248,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(245,166,35,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 60% at 50% 50%,  rgba(10,15,30,0.9)    0%, transparent 80%);
+    }
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.04;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .plane-trail {
+      position: fixed; top: 12%; left: -120px; z-index: 0; pointer-events: none;
+      font-size: 2.2rem; opacity: 0.12;
+      animation: flyAcross 18s linear infinite;
+    }
+    @keyframes flyAcross {
+      0%   { left: -120px; top: 12%; }
+      50%  { top: 8%; }
+      100% { left: calc(100vw + 120px); top: 12%; }
+    }
+
+    /* ============================================================
+       LAYOUT
+    ============================================================ */
+    .app-wrapper {
+      position: relative; z-index: 1;
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 0 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-block { display: flex; align-items: center; gap: 14px; }
+    .logo-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; box-shadow: 0 4px 20px rgba(245,166,35,0.4);
+      flex-shrink: 0;
+    }
+    .logo-text { line-height: 1.2; }
+    .logo-text h1 {
+      font-family: 'Outfit', sans-serif; font-size: 1.45rem;
+      font-weight: 800; color: var(--text-prime);
+      letter-spacing: -0.4px;
+    }
+    .logo-text span {
+      font-size: 0.72rem; font-weight: 500; color: var(--gold);
+      letter-spacing: 2px; text-transform: uppercase;
+    }
+    .header-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.25);
+      color: var(--green); padding: 6px 16px; border-radius: 100px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .badge-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity:1; transform: scale(1); }
+      50%      { opacity:.5; transform: scale(1.5); }
+    }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    .hero {
+      text-align: center; padding: 60px 0 48px;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--glass-bg); border: 1px solid var(--border-gold);
+      color: var(--gold); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 6px 18px; border-radius: 100px; margin-bottom: 22px;
+    }
+    .hero h2 {
+      font-family: 'Outfit', sans-serif; font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800; line-height: 1.1; margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 30%, var(--sky) 70%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero p {
+      font-size: 1.05rem; color: var(--text-muted); max-width: 540px; margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       MAIN GRID
+    ============================================================ */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       CARDS
+    ============================================================ */
+    .card {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+    }
+    .card:hover { border-color: rgba(255,255,255,0.12); }
+    .card-title {
+      font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 700;
+      color: var(--text-prime); margin-bottom: 24px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-title-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       FORM ELEMENTS
+    ============================================================ */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group:last-child { margin-bottom: 0; }
+    label {
+      display: block; font-size: 0.78rem; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 7px;
+      letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none; color: var(--text-dim);
+    }
+    input, select, textarea {
+      width: 100%; background: var(--navy-light);
+      border: 1px solid var(--border);
+      color: var(--text-prime); font-family: 'Inter', sans-serif;
+      font-size: 0.92rem; border-radius: var(--radius-md);
+      padding: 12px 14px 12px 42px;
+      outline: none; transition: var(--transition);
+      -webkit-appearance: none; appearance: none;
+    }
+    input::placeholder, textarea::placeholder { color: var(--text-dim); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,166,35,0.15);
+      background: rgba(28,38,64,0.9);
+    }
+    select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b9bb8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    textarea { padding: 12px 14px; resize: vertical; min-height: 80px; }
+
+    .dims-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .dims-group input { font-size: 0.85rem; }
+
+    /* ============================================================
+       URGENCY SELECTOR
+    ============================================================ */
+    .urgency-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .urgency-btn {
+      position: relative; border: 1.5px solid var(--border);
+      background: var(--navy-light); border-radius: var(--radius-md);
+      padding: 12px 8px; text-align: center; cursor: pointer;
+      transition: var(--transition);
+    }
+    .urgency-btn input[type=radio] { position: absolute; opacity: 0; width:0; height:0; }
+    .urgency-btn .urg-icon { font-size: 1.4rem; display:block; margin-bottom: 4px; }
+    .urgency-btn .urg-label { font-size: 0.73rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display:block; }
+    .urgency-btn .urg-days  { font-size: 0.68rem; color: var(--text-dim); display:block; margin-top:2px; }
+    .urgency-btn:hover { border-color: var(--gold); background: rgba(245,166,35,0.06); }
+    .urgency-btn.selected { border-color: var(--gold); background: rgba(245,166,35,0.1); box-shadow: 0 0 16px rgba(245,166,35,0.15); }
+    .urgency-btn.selected .urg-label { color: var(--gold); }
+
+    /* ============================================================
+       CARGO TYPE
+    ============================================================ */
+    .cargo-type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cargo-type-btn {
+      position: relative; border: 1.5px solid var(--border);
+      background: var(--navy-light); border-radius: var(--radius-md);
+      padding: 10px 10px; text-align: left; cursor: pointer;
+      transition: var(--transition); display: flex; align-items: center; gap: 10px;
+    }
+    .cargo-type-btn input[type=radio] { position: absolute; opacity: 0; width:0; height:0; }
+    .cargo-type-btn .ct-icon { font-size: 1.2rem; flex-shrink:0; }
+    .cargo-type-btn .ct-name { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .cargo-type-btn:hover { border-color: var(--sky); background: rgba(56,189,248,0.05); }
+    .cargo-type-btn.selected { border-color: var(--sky); background: rgba(56,189,248,0.08); box-shadow: 0 0 16px rgba(56,189,248,0.1); }
+    .cargo-type-btn.selected .ct-name { color: var(--sky); }
+
+    /* ============================================================
+       GENERATE BUTTON
+    ============================================================ */
+    .btn-generate {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
+      background-size: 200% auto;
+      border: none; border-radius: var(--radius-md);
+      color: #0a0f1e; font-family: 'Outfit', sans-serif;
+      font-size: 1rem; font-weight: 800; letter-spacing: 0.3px;
+      cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 24px; position: relative; overflow: hidden;
+    }
+    .btn-generate::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.25) 50%, transparent 60%);
+      transform: translateX(-100%); transition: transform 0.6s ease;
+    }
+    .btn-generate:hover::before { transform: translateX(100%); }
+    .btn-generate:hover { background-position: right center; box-shadow: 0 8px 32px rgba(245,166,35,0.45); transform: translateY(-2px); }
+    .btn-generate:active { transform: translateY(0); }
+    .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ============================================================
+       RIGHT PANEL — QUOTATION OUTPUT
+    ============================================================ */
+    .output-panel {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      min-height: 500px;
+    }
+    .output-header {
+      background: linear-gradient(135deg, var(--navy-light), #1a2540);
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .output-header-title {
+      font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 700;
+      color: var(--text-prime); display: flex; align-items: center; gap: 8px;
+    }
+    .output-actions { display: flex; gap: 8px; }
+    .btn-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--glass-bg); border: 1px solid var(--border);
+      color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition); font-size: 0.95rem;
+    }
+    .btn-icon:hover { border-color: var(--gold); color: var(--gold); background: rgba(245,166,35,0.08); }
+
+    /* Idle state */
+    .idle-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 80px 40px; text-align: center; gap: 16px;
+      min-height: 420px;
+    }
+    .idle-icon {
+      width: 80px; height: 80px; border-radius: 20px;
+      background: var(--glass-bg); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 2.2rem;
+    }
+    .idle-state h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-prime); }
+    .idle-state p { font-size: 0.88rem; color: var(--text-muted); max-width: 300px; line-height: 1.6; }
+
+    /* Loading state */
+    .loading-state {
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 80px 40px; gap: 24px; min-height: 420px;
+    }
+    .spinner-ring {
+      width: 60px; height: 60px; border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--gold);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-state p { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+    .loading-dots::after {
+      content: ''; animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%   { content: ''; }
+      25%  { content: '.'; }
+      50%  { content: '..'; }
+      75%  { content: '...'; }
+      100% { content: ''; }
+    }
+
+    /* ============================================================
+       QUOTATION DOCUMENT
+    ============================================================ */
+    #quotation-doc {
+      display: none;
+      padding: 28px;
+      animation: fadeSlideIn 0.4s ease forwards;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Quotation letterhead */
+    .q-letterhead {
+      background: linear-gradient(135deg, var(--navy-light) 0%, #1a2540 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .q-company { display: flex; align-items: center; gap: 12px; }
+    .q-logo {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .q-company-name { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--text-prime); }
+    .q-company-sub  { font-size: 0.7rem; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; }
+    .q-meta { text-align: right; }
+    .q-number { font-family: 'Outfit', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+    .q-date   { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+    .q-validity { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+
+    /* Route banner */
+    .q-route {
+      background: var(--glass-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 18px 22px;
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 20px;
+    }
+    .q-route-city { text-align: center; flex: 1; }
+    .q-route-city .city-code { font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--text-prime); letter-spacing: 1px; }
+    .q-route-city .city-name { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .q-route-arrow {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .q-route-line {
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--sky-dark), var(--gold));
+      border-radius: 99px; position: relative;
+    }
+    .q-route-line::after {
+      content: '✈'; position: absolute; top: -12px; right: -4px;
+      font-size: 1.1rem; color: var(--gold);
+    }
+    .q-route-label { font-size: 0.68rem; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* Section divider */
+    .q-section { margin-bottom: 18px; }
+    .q-section-title {
+      font-size: 0.7rem; font-weight: 700; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 1.5px;
+      margin-bottom: 10px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Details grid */
+    .q-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .q-detail-item {
+      background: var(--glass-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+    }
+    .q-detail-label { font-size: 0.68rem; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .q-detail-value { font-size: 0.88rem; color: var(--text-prime); font-weight: 600; margin-top: 3px; }
+
+    /* Pricing breakdown */
+    .q-price-table { width: 100%; border-collapse: collapse; }
+    .q-price-table tr td {
+      padding: 9px 12px; font-size: 0.86rem; border-bottom: 1px solid var(--border);
+    }
+    .q-price-table tr:last-child td { border-bottom: none; }
+    .q-price-table tr td:first-child { color: var(--text-muted); }
+    .q-price-table tr td:last-child  { text-align: right; color: var(--text-prime); font-weight: 600; font-family: 'Outfit', sans-serif; }
+    .q-price-table tr.separator td   { background: var(--glass-bg); }
+    .q-price-row-total { background: linear-gradient(135deg, rgba(245,166,35,0.1), rgba(245,166,35,0.05)) !important; border-radius: var(--radius-sm); }
+    .q-price-row-total td:first-child { color: var(--gold) !important; font-weight: 700; }
+    .q-price-row-total td:last-child  { color: var(--gold) !important; font-size: 1.1rem; }
+    .q-price-container {
+      background: var(--glass-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); overflow: hidden;
+    }
+
+    /* Grand total hero */
+    .q-total-hero {
+      background: linear-gradient(135deg, rgba(245,166,35,0.18), rgba(245,166,35,0.06));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .q-total-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+    .q-total-amount { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; color: var(--gold); }
+    .q-total-currency { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* Transit badge */
+    .q-transit-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25);
+      color: var(--sky); padding: 6px 14px; border-radius: 100px;
+      font-size: 0.8rem; font-weight: 600;
+    }
+
+    /* AI remark */
+    .q-ai-remark {
+      background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.15);
+      border-radius: var(--radius-md); padding: 14px 16px;
+      display: flex; gap: 10px; margin-bottom: 18px;
+    }
+    .q-ai-remark .ai-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .q-ai-remark p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+    .q-ai-remark strong { color: var(--sky); }
+
+    /* T&C */
+    .q-terms {
+      background: var(--glass-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px 16px;
+      font-size: 0.74rem; color: var(--text-dim); line-height: 1.7;
+    }
+    .q-terms strong { color: var(--text-muted); font-weight: 600; }
+
+    /* ============================================================
+       PRINT
+    ============================================================ */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .bg-layer, .bg-grid, .plane-trail, header, .hero,
+      .form-card, .output-actions, .btn-generate { display: none !important; }
+      .main-grid { display: block; }
+      .output-panel { box-shadow: none; border: none; }
+      #quotation-doc { display: block !important; }
+      .idle-state, .loading-state { display: none !important; }
+      :root {
+        --navy-card: #fff;
+        --navy-light: #f5f5f5;
+        --text-prime: #111;
+        --text-muted: #555;
+        --text-dim: #888;
+        --border: #ddd;
+        --glass-bg: #f9f9f9;
+        --gold: #c47d0e;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="bg-grid"></div>
+  <div class="plane-trail">✈</div>
+
+  <div class="app-wrapper">
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo-block">
+        <div class="logo-icon">✈</div>
+        <div class="logo-text">
+          <h1>AirFreight AI</h1>
+          <span>Smart Cargo Quotation System</span>
+        </div>
+      </div>
+      <div class="header-badge">
+        <div class="badge-dot"></div>
+        AI System Online
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-eyebrow">⚡ Instant AI-Powered Quotations</div>
+      <h2>Generate Professional<br/>Air Cargo Quotes in Seconds</h2>
+      <p>Enter your shipment details below and receive a precise, professional freight quotation — ready to share with your clients instantly.</p>
+    </section>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+      <!-- LEFT — INPUT FORM -->
+      <div class="card form-card">
+        <div class="card-title">
+          <div class="card-title-icon">📦</div>
+          Shipment Details
+        </div>
+
+        <!-- Route -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Origin Airport / City</label>
+            <div class="input-wrap">
+              <span class="input-icon">🛫</span>
+              <input type="text" id="origin" placeholder="e.g. Mumbai (BOM)" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Destination Airport / City</label>
+            <div class="input-wrap">
+              <span class="input-icon">🛬</span>
+              <input type="text" id="destination" placeholder="e.g. Dubai (DXB)" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Weight & Dimensions -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Gross Weight (kg)</label>
+            <div class="input-wrap">
+              <span class="input-icon">⚖️</span>
+              <input type="number" id="weight" placeholder="e.g. 250" min="0.1" step="0.1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>No. of Pieces</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔢</span>
+              <input type="number" id="pieces" placeholder="e.g. 5" min="1" step="1" value="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Dimensions per piece — L × W × H (cm)</label>
+          <div class="dims-group">
+            <div class="input-wrap">
+              <span class="input-icon">📏</span>
+              <input type="number" id="dim-l" placeholder="Length" min="1" />
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon">📐</span>
+              <input type="number" id="dim-w" placeholder="Width" min="1" />
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon">📦</span>
+              <input type="number" id="dim-h" placeholder="Height" min="1" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Cargo Type -->
+        <div class="form-group">
+          <label>Cargo Type</label>
+          <div class="cargo-type-grid">
+            <label class="cargo-type-btn selected" id="ct-general">
+              <input type="radio" name="cargo-type" value="General" checked />
+              <span class="ct-icon">📦</span>
+              <span class="ct-name">General</span>
+            </label>
+            <label class="cargo-type-btn" id="ct-pharma">
+              <input type="radio" name="cargo-type" value="Pharmaceutical" />
+              <span class="ct-icon">💊</span>
+              <span class="ct-name">Pharma</span>
+            </label>
+            <label class="cargo-type-btn" id="ct-perishable">
+              <input type="radio" name="cargo-type" value="Perishable" />
+              <span class="ct-icon">🥦</span>
+              <span class="ct-name">Perishable</span>
+            </label>
+            <label class="cargo-type-btn" id="ct-dangerous">
+              <input type="radio" name="cargo-type" value="Dangerous Goods" />
+              <span class="ct-icon">⚠️</span>
+              <span class="ct-name">Dangerous</span>
+            </label>
+            <label class="cargo-type-btn" id="ct-valuable">
+              <input type="radio" name="cargo-type" value="Valuable" />
+              <span class="ct-icon">💎</span>
+              <span class="ct-name">Valuable</span>
+            </label>
+            <label class="cargo-type-btn" id="ct-docs">
+              <input type="radio" name="cargo-type" value="Documents" />
+              <span class="ct-icon">📄</span>
+              <span class="ct-name">Documents</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Urgency -->
+        <div class="form-group">
+          <label>Shipment Urgency</label>
+          <div class="urgency-grid">
+            <label class="urgency-btn" id="urg-standard">
+              <input type="radio" name="urgency" value="standard" />
+              <span class="urg-icon">🐢</span>
+              <span class="urg-label">Standard</span>
+              <span class="urg-days">5–7 days</span>
+            </label>
+            <label class="urgency-btn selected" id="urg-express">
+              <input type="radio" name="urgency" value="express" checked />
+              <span class="urg-icon">⚡</span>
+              <span class="urg-label">Express</span>
+              <span class="urg-days">2–3 days</span>
+            </label>
+            <label class="urgency-btn" id="urg-priority">
+              <input type="radio" name="urgency" value="priority">
+              <span class="urg-icon">🚀</span>
+              <span class="urg-label">Priority</span>
+              <span class="urg-days">Next day</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Additional info -->
+        <div class="form-group">
+          <label>Commodity Description / Special Instructions</label>
+          <div class="input-wrap">
+            <textarea id="commodity" placeholder="e.g. Electronic components, fragile. Requires temperature-controlled handling..."></textarea>
+          </div>
+        </div>
+
+        <!-- Declared value -->
+        <div class="form-group">
+          <label>Declared Value (USD) — optional</label>
+          <div class="input-wrap">
+            <span class="input-icon">💵</span>
+            <input type="number" id="declared-value" placeholder="e.g. 5000" min="0" />
+          </div>
+        </div>
+
+        <button class="btn-generate" id="btn-generate" onclick="generateQuotation()">
+          <span id="btn-text">✨ Generate AI Quotation</span>
+        </button>
+      </div>
+
+      <!-- RIGHT — OUTPUT PANEL -->
+      <div class="output-panel" id="output-panel">
+        <div class="output-header">
+          <div class="output-header-title">📋 Quotation Preview</div>
+          <div class="output-actions">
+            <button class="btn-icon" onclick="printQuotation()" title="Print Quotation">🖨️</button>
+            <button class="btn-icon" onclick="copyQuotation()" id="copy-btn" title="Copy to Clipboard">📋</button>
+            <button class="btn-icon" onclick="downloadQuotation()" title="Download as Text">💾</button>
+          </div>
+        </div>
+
+        <!-- Idle state -->
+        <div class="idle-state" id="idle-state">
+          <div class="idle-icon">📋</div>
+          <h3>Quotation will appear here</h3>
+          <p>Fill in the shipment details on the left and click <strong style="color:var(--gold)">Generate AI Quotation</strong> to get a professional quote instantly.</p>
+        </div>
+
+        <!-- Loading state -->
+        <div class="loading-state" id="loading-state">
+          <div class="spinner-ring"></div>
+          <p>Analysing shipment data<span class="loading-dots"></span></p>
+          <p style="font-size:0.78rem; color: var(--text-dim);">Calculating rates · Applying surcharges · Generating quote</p>
+        </div>
+
+        <!-- Quotation Document -->
+        <div id="quotation-doc"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+  // ============================================================
+  //  SELECTION UI LOGIC
+  // ============================================================
+  document.querySelectorAll('.urgency-btn input').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.urgency-btn').forEach(b => b.classList.remove('selected'));
+      radio.closest('.urgency-btn').classList.add('selected');
+    });
+  });
+  document.querySelectorAll('.urgency-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.urgency-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      btn.querySelector('input').checked = true;
+    });
+  });
+
+  document.querySelectorAll('.cargo-type-btn input').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.cargo-type-btn').forEach(b => b.classList.remove('selected'));
+      radio.closest('.cargo-type-btn').classList.add('selected');
+    });
+  });
+  document.querySelectorAll('.cargo-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cargo-type-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      btn.querySelector('input').checked = true;
+    });
+  });
+
+  // ============================================================
+  //  DATA & UTILITIES
+  // ============================================================
+  const AIRPORT_DATA = {
+    "bom":"Mumbai","del":"Delhi","maa":"Chennai","blr":"Bengaluru","hyd":"Hyderabad",
+    "ccu":"Kolkata","cok":"Kochi","pnq":"Pune","amd":"Ahmedabad","goi":"Goa",
+    "dxb":"Dubai","auh":"Abu Dhabi","doh":"Doha","bah":"Bahrain","kwi":"Kuwait",
+    "lhr":"London","cdg":"Paris","fra":"Frankfurt","ams":"Amsterdam","mad":"Madrid",
+    "jfk":"New York","lax":"Los Angeles","ord":"Chicago","mia":"Miami","sfo":"San Francisco",
+    "sin":"Singapore","hkg":"Hong Kong","nrt":"Tokyo","icn":"Seoul","pvg":"Shanghai",
+    "bkk":"Bangkok","kul":"Kuala Lumpur","cgk":"Jakarta","mnl":"Manila",
+    "syd":"Sydney","mel":"Melbourne","per":"Perth","akl":"Auckland",
+    "jnb":"Johannesburg","nbo":"Nairobi","lad":"Luanda","acc":"Accra",
+    "gru":"São Paulo","bog":"Bogotá","lim":"Lima","scl":"Santiago"
+  };
+
+  function parseAirport(input) {
+    if (!input) return { code: 'N/A', name: 'Unknown' };
+    const raw = input.trim();
+    // Extract IATA code if in parentheses
+    const match = raw.match(/\(([A-Za-z]{3})\)/);
+    if (match) {
+      const code = match[1].toUpperCase();
+      const name = raw.replace(/\s*\([A-Za-z]{3}\)\s*/, '').trim() ||
+                   AIRPORT_DATA[code.toLowerCase()] || code;
+      return { code, name };
+    }
+    // Try as bare IATA code
+    if (/^[A-Za-z]{3}$/.test(raw)) {
+      const code = raw.toUpperCase();
+      return { code, name: AIRPORT_DATA[code.toLowerCase()] || code };
+    }
+    // Use as city name, derive code from first 3 letters
+    const code = raw.substring(0, 3).toUpperCase();
+    return { code, name: raw };
+  }
+
+  function generateQuotationNumber() {
+    const ts = Date.now().toString().slice(-6);
+    const rand = Math.floor(Math.random() * 900 + 100);
+    return `AFQ-${new Date().getFullYear()}-${ts}-${rand}`;
+  }
+
+  function todayStr() {
+    return new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  }
+  function validityStr() {
+    const d = new Date(); d.setDate(d.getDate() + 7);
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  // Chargeable weight calculation
+  function chargeableWeight(grossKg, l, w, h, pieces) {
+    const vol = l && w && h ? (l * w * h * pieces) / 6000 : 0;
+    return Math.max(grossKg, vol);
+  }
+
+  // ============================================================
+  //  PRICING ENGINE
+  // ============================================================
+  function calcRate(origin, dest, cargoType, urgency) {
+    // Base rates per kg (USD) by route region
+    const regionMap = {
+      domestic: ['bom','del','maa','blr','hyd','ccu','cok','pnq','amd','goi'],
+      mideast:  ['dxb','auh','doh','bah','kwi'],
+      europe:   ['lhr','cdg','fra','ams','mad'],
+      americas: ['jfk','lax','ord','mia','sfo','gru','bog','lim','scl'],
+      asia:     ['sin','hkg','nrt','icn','pvg','bkk','kul','cgk','mnl'],
+      oceania:  ['syd','mel','per','akl'],
+      africa:   ['jnb','nbo','lad','acc']
+    };
+
+    const getRegion = code => {
+      const c = code.toLowerCase();
+      for (const [region, codes] of Object.entries(regionMap)) {
+        if (codes.includes(c)) return region;
+      }
+      return 'international';
+    };
+
+    const baseRates = {
+      domestic: 1.2, mideast: 2.8, europe: 3.4, americas: 4.2,
+      asia: 2.9, oceania: 4.8, africa: 3.9, international: 3.5
+    };
+
+    const rgO = getRegion(origin.code);
+    const rgD = getRegion(dest.code);
+    let base = baseRates[rgO] || 3.5;
+    if (rgO !== rgD) {
+      base = Math.max(base, baseRates[rgD] || 3.5) * 1.1;
+    }
+
+    // Cargo type multiplier
+    const typeMultiplier = {
+      'General': 1.0, 'Pharmaceutical': 1.55, 'Perishable': 1.35,
+      'Dangerous Goods': 1.75, 'Valuable': 1.45, 'Documents': 0.85
+    };
+    base *= (typeMultiplier[cargoType] || 1.0);
+
+    // Urgency multiplier
+    const urgMultiplier = { standard: 0.85, express: 1.0, priority: 1.65 };
+    base *= (urgMultiplier[urgency] || 1.0);
+
+    return base;
+  }
+
+  function calcSurcharges(chargeableKg, baseAmount, cargoType, urgency, declaredValue) {
+    const fuelPct = 0.22;
+    const fuel = baseAmount * fuelPct;
+
+    let security = chargeableKg * 0.25;
+    if (cargoType === 'Dangerous Goods') security *= 2.5;
+    if (cargoType === 'Pharmaceutical') security *= 1.8;
+
+    const handling = chargeableKg <= 50   ? 45  :
+                     chargeableKg <= 200  ? 75  :
+                     chargeableKg <= 500  ? 110 :
+                     chargeableKg <= 1000 ? 175 : 250;
+
+    const screeningPct = urgency === 'priority' ? 0.05 : 0.03;
+    const screening = baseAmount * screeningPct;
+
+    let insurance = 0;
+    if (declaredValue && declaredValue > 0) {
+      insurance = declaredValue * 0.008; // 0.8% of declared value
+    }
+
+    const awbFee = 35;
+    const docFee = 18;
+
+    return { fuel, security, handling, screening, insurance, awbFee, docFee };
+  }
+
+  function transitDays(urgency) {
+    if (urgency === 'priority')  return '1 Business Day';
+    if (urgency === 'express')   return '2–3 Business Days';
+    return '5–7 Business Days';
+  }
+
+  function aiRemark(origin, dest, cargoType, urgency, chargeableKg, grossKg) {
+    const remarks = [];
+    const vol = chargeableKg > grossKg;
+    if (vol) remarks.push(`Chargeable weight is based on <strong>volumetric calculation (${chargeableKg.toFixed(1)} kg)</strong> as it exceeds the gross weight.`);
+    if (cargoType === 'Dangerous Goods') remarks.push(`<strong>IATA DGR compliance</strong> documentation must be submitted prior to booking. DG surcharges apply.`);
+    if (cargoType === 'Pharmaceutical') remarks.push(`Pharmaceutical cargo will be handled under <strong>GDP-compliant cold chain protocols</strong>. Temperature records available on request.`);
+    if (cargoType === 'Perishable') remarks.push(`Perishable cargo requires <strong>priority boarding</strong> and pre-cooled ULD loading. Confirm cold storage requirement.`);
+    if (urgency === 'priority') remarks.push(`<strong>Priority booking</strong> guarantees first available direct flight with dedicated handling.`);
+    if (!remarks.length) remarks.push(`This is a <strong>preliminary quotation</strong> based on estimated cargo details. Final rate subject to actual weight and space confirmation.`);
+    return remarks.join(' ');
+  }
+
+  // ============================================================
+  //  MAIN GENERATE FUNCTION
+  // ============================================================
+  function generateQuotation() {
+    const originRaw      = document.getElementById('origin').value.trim();
+    const destRaw        = document.getElementById('destination').value.trim();
+    const weightVal      = parseFloat(document.getElementById('weight').value);
+    const piecesVal      = parseInt(document.getElementById('pieces').value) || 1;
+    const dimL           = parseFloat(document.getElementById('dim-l').value) || 0;
+    const dimW           = parseFloat(document.getElementById('dim-w').value) || 0;
+    const dimH           = parseFloat(document.getElementById('dim-h').value) || 0;
+    const cargoType      = document.querySelector('input[name="cargo-type"]:checked')?.value || 'General';
+    const urgency        = document.querySelector('input[name="urgency"]:checked')?.value || 'express';
+    const commodity      = document.getElementById('commodity').value.trim();
+    const declaredValue  = parseFloat(document.getElementById('declared-value').value) || 0;
+
+    // Validation
+    if (!originRaw)    { shake('origin');  return; }
+    if (!destRaw)      { shake('destination'); return; }
+    if (!weightVal || weightVal <= 0) { shake('weight'); return; }
+
+    const origin = parseAirport(originRaw);
+    const dest   = parseAirport(destRaw);
+
+    // Show loading
+    showLoading();
+
+    // Simulate AI processing delay
+    setTimeout(() => {
+      const grossKg     = weightVal;
+      const chargeKg    = chargeableWeight(grossKg, dimL, dimW, dimH, piecesVal);
+      const rate        = calcRate(origin, dest, cargoType, urgency);
+      const baseAmount  = chargeKg * rate;
+      const surcharges  = calcSurcharges(chargeKg, baseAmount, cargoType, urgency, declaredValue);
+      const totalSurcharges = Object.values(surcharges).reduce((a, b) => a + b, 0);
+      const grandTotal  = baseAmount + totalSurcharges;
+
+      const qNum  = generateQuotationNumber();
+      const remark = aiRemark(origin, dest, cargoType, urgency, chargeKg, grossKg);
+
+      renderQuotation({
+        qNum, origin, dest, grossKg, chargeKg, piecesVal,
+        dimL, dimW, dimH, cargoType, urgency, commodity, declaredValue,
+        rate, baseAmount, surcharges, totalSurcharges, grandTotal, remark
+      });
+    }, 1600);
+  }
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.animation = 'none';
+    el.offsetHeight; // reflow
+    el.style.animation = 'shake 0.4s ease';
+    el.style.borderColor = 'var(--red)';
+    setTimeout(() => { el.style.borderColor = ''; el.style.animation = ''; }, 800);
+  }
+
+  function showLoading() {
+    document.getElementById('idle-state').style.display    = 'none';
+    document.getElementById('loading-state').style.display = 'flex';
+    document.getElementById('quotation-doc').style.display = 'none';
+    document.getElementById('btn-generate').disabled = true;
+    document.getElementById('btn-text').textContent = '⏳ Generating...';
+  }
+
+  // ============================================================
+  //  RENDER QUOTATION
+  // ============================================================
+  function fmt(n) { return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function renderQuotation(d) {
+    const {
+      qNum, origin, dest, grossKg, chargeKg, piecesVal,
+      dimL, dimW, dimH, cargoType, urgency, commodity, declaredValue,
+      rate, baseAmount, surcharges, totalSurcharges, grandTotal, remark
+    } = d;
+
+    const dimsStr = dimL && dimW && dimH
+      ? `${dimL} × ${dimW} × ${dimH} cm`
+      : 'Not specified';
+
+    const urgencyLabel = { standard: 'Standard Economy', express: 'Express', priority: 'Priority / Next Day' }[urgency];
+    const transitTime  = transitDays(urgency);
+
+    const html = `
+    <div class="q-letterhead">
+      <div class="q-company">
+        <div class="q-logo">✈</div>
+        <div>
+          <div class="q-company-name">AirFreight AI</div>
+          <div class="q-company-sub">Global Air Cargo Solutions</div>
+        </div>
+      </div>
+      <div class="q-meta">
+        <div class="q-number">${qNum}</div>
+        <div class="q-date">Issued: ${todayStr()}</div>
+        <div class="q-validity">Valid Until: ${validityStr()}</div>
+      </div>
+    </div>
+
+    <div class="q-route">
+      <div class="q-route-city">
+        <div class="city-code">${origin.code}</div>
+        <div class="city-name">${origin.name}</div>
+      </div>
+      <div class="q-route-arrow">
+        <div class="q-route-line"></div>
+        <div class="q-route-label">${urgencyLabel}</div>
+      </div>
+      <div class="q-route-city">
+        <div class="city-code">${dest.code}</div>
+        <div class="city-name">${dest.name}</div>
+      </div>
+    </div>
+
+    <div class="q-section">
+      <div class="q-section-title">📦 Shipment Specifications</div>
+      <div class="q-details-grid">
+        <div class="q-detail-item">
+          <div class="q-detail-label">Cargo Type</div>
+          <div class="q-detail-value">${cargoType}</div>
+        </div>
+        <div class="q-detail-item">
+          <div class="q-detail-label">No. of Pieces</div>
+          <div class="q-detail-value">${piecesVal} Piece${piecesVal > 1 ? 's' : ''}</div>
+        </div>
+        <div class="q-detail-item">
+          <div class="q-detail-label">Gross Weight</div>
+          <div class="q-detail-value">${grossKg.toFixed(1)} kg</div>
+        </div>
+        <div class="q-detail-item">
+          <div class="q-detail-label">Chargeable Weight</div>
+          <div class="q-detail-value" style="color:var(--gold)">${chargeKg.toFixed(1)} kg</div>
+        </div>
+        <div class="q-detail-item">
+          <div class="q-detail-label">Dimensions (per piece)</div>
+          <div class="q-detail-value">${dimsStr}</div>
+        </div>
+        <div class="q-detail-item">
+          <div class="q-detail-label">Estimated Transit</div>
+          <div class="q-detail-value">
+            <span class="q-transit-badge">🕐 ${transitTime}</span>
+          </div>
+        </div>
+        ${commodity ? `
+        <div class="q-detail-item" style="grid-column:1/-1">
+          <div class="q-detail-label">Commodity</div>
+          <div class="q-detail-value" style="font-size:0.82rem; color:var(--text-muted); font-weight:400;">${commodity}</div>
+        </div>` : ''}
+        ${declaredValue > 0 ? `
+        <div class="q-detail-item">
+          <div class="q-detail-label">Declared Value</div>
+          <div class="q-detail-value">USD ${fmt(declaredValue)}</div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="q-section">
+      <div class="q-section-title">💰 Freight Rate Breakdown</div>
+      <div class="q-price-container">
+        <table class="q-price-table">
+          <tr>
+            <td>Air Freight Charge <span style="font-size:0.75em; color:var(--text-dim)">(${chargeKg.toFixed(1)} kg × USD ${rate.toFixed(3)}/kg)</span></td>
+            <td>USD ${fmt(baseAmount)}</td>
+          </tr>
+          <tr>
+            <td>Fuel Surcharge (22%)</td>
+            <td>USD ${fmt(surcharges.fuel)}</td>
+          </tr>
+          <tr>
+            <td>Security Surcharge</td>
+            <td>USD ${fmt(surcharges.security)}</td>
+          </tr>
+          <tr>
+            <td>Handling Charges</td>
+            <td>USD ${fmt(surcharges.handling)}</td>
+          </tr>
+          <tr>
+            <td>Screening / X-Ray</td>
+            <td>USD ${fmt(surcharges.screening)}</td>
+          </tr>
+          ${surcharges.insurance > 0 ? `
+          <tr>
+            <td>Cargo Insurance (0.8% of declared value)</td>
+            <td>USD ${fmt(surcharges.insurance)}</td>
+          </tr>` : ''}
+          <tr>
+            <td>AWB Fee</td>
+            <td>USD ${fmt(surcharges.awbFee)}</td>
+          </tr>
+          <tr>
+            <td>Documentation Fee</td>
+            <td>USD ${fmt(surcharges.docFee)}</td>
+          </tr>
+          <tr class="q-price-row-total">
+            <td style="font-weight:700">TOTAL ESTIMATED FREIGHT COST</td>
+            <td style="font-size:1.05rem; color:var(--gold)">USD ${fmt(grandTotal)}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="q-ai-remark">
+      <div class="ai-icon">🤖</div>
+      <p><strong>AI Analysis:</strong> ${remark}</p>
+    </div>
+
+    <div class="q-section">
+      <div class="q-section-title">📜 Terms & Conditions</div>
+      <div class="q-terms">
+        <strong>1. Validity:</strong> This quotation is valid for 7 days from the date of issue.<br/>
+        <strong>2. Rates:</strong> Rates are subject to space availability and airline confirmation at time of booking.<br/>
+        <strong>3. Chargeable Weight:</strong> As per IATA regulations, chargeable weight is the greater of actual gross weight or volumetric weight (L×W×H/6000).<br/>
+        <strong>4. Exclusions:</strong> Customs duties, taxes, destination handling, storage, and inland transportation are not included unless stated.<br/>
+        <strong>5. Dangerous Goods:</strong> DG cargo requires prior acceptance and full IATA DGR documentation.<br/>
+        <strong>6. Liability:</strong> Carrier liability is limited as per Warsaw/Montreal Convention or carrier's tariff, whichever is applicable.<br/>
+        <strong>7. Currency:</strong> All amounts quoted in US Dollars (USD). Exchange rate fluctuations may apply for local currency billing.
+      </div>
+    </div>
+    `;
+
+    document.getElementById('quotation-doc').innerHTML = html;
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('quotation-doc').style.display = 'block';
+    document.getElementById('btn-generate').disabled = false;
+    document.getElementById('btn-text').textContent = '✨ Generate AI Quotation';
+
+    // Store for copy/download
+    window._lastQuotation = d;
+  }
+
+  // ============================================================
+  //  ACTIONS
+  // ============================================================
+  function printQuotation() {
+    if (!window._lastQuotation) return;
+    window.print();
+  }
+
+  function copyQuotation() {
+    if (!window._lastQuotation) return;
+    const d = window._lastQuotation;
+    const text = `
+AIR CARGO FREIGHT QUOTATION
+Quotation No: ${d.qNum}
+Date: ${todayStr()} | Valid Until: ${validityStr()}
+
+ROUTE: ${d.origin.code} (${d.origin.name}) → ${d.dest.code} (${d.dest.name})
+
+SHIPMENT DETAILS:
+- Cargo Type     : ${d.cargoType}
+- Pieces         : ${d.piecesVal}
+- Gross Weight   : ${d.grossKg.toFixed(1)} kg
+- Chargeable Wt  : ${d.chargeKg.toFixed(1)} kg
+- Service Level  : ${d.urgency.charAt(0).toUpperCase() + d.urgency.slice(1)}
+- Transit Time   : ${transitDays(d.urgency)}
+
+RATE BREAKDOWN (USD):
+- Air Freight    : ${fmt(d.baseAmount)}
+- Fuel Surcharge : ${fmt(d.surcharges.fuel)}
+- Security       : ${fmt(d.surcharges.security)}
+- Handling       : ${fmt(d.surcharges.handling)}
+- Screening      : ${fmt(d.surcharges.screening)}
+${d.surcharges.insurance > 0 ? `- Insurance      : ${fmt(d.surcharges.insurance)}\n` : ''}- AWB Fee        : ${fmt(d.surcharges.awbFee)}
+- Documentation  : ${fmt(d.surcharges.docFee)}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TOTAL FREIGHT COST: USD ${fmt(d.grandTotal)}
+
+This is a preliminary quotation. Rates subject to space confirmation.
+Generated by AirFreight AI | ${new Date().toISOString()}
+    `.trim();
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✅';
+      setTimeout(() => { btn.textContent = '📋'; }, 2000);
+    });
+  }
+
+  function downloadQuotation() {
+    if (!window._lastQuotation) return;
+    const d = window._lastQuotation;
+    const text = `AIR CARGO FREIGHT QUOTATION\nRef: ${d.qNum}\nDate: ${todayStr()}\n\n${d.origin.code}→${d.dest.code} | ${d.cargoType} | ${d.chargeKg.toFixed(1)}kg chargeable\nTotal: USD ${fmt(d.grandTotal)}\n\nGenerated by AirFreight AI`;
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url  = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${d.qNum}.txt`; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ============================================================
+  //  CSS animation for shake
+  // ============================================================
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = `
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-6px); }
+      40%       { transform: translateX(6px); }
+      60%       { transform: translateX(-4px); }
+      80%       { transform: translateX(4px); }
+    }
+  `;
+  document.head.appendChild(styleSheet);
+  </script>
+</body>
+</html>
